@@ -70,6 +70,7 @@ def add_expense(request):
         )
 
     return redirect("dashboard")
+
+
 def logout_view(request):
     return redirect("login")
-
