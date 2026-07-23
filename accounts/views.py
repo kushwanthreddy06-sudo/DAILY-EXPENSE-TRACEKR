@@ -1,9 +1,6 @@
 from django.shortcuts import render, redirect
-from .models import Expense
+from .models import Expense, Users
 from datetime import date
-
-VALID_USERNAME = "kushwanth"
-VALID_PASSWORD = "kushwanth@30"
 
 
 def login_view(request):
@@ -11,7 +8,12 @@ def login_view(request):
         username = request.POST.get("username")
         password = request.POST.get("password")
 
-        if username == VALID_USERNAME and password == VALID_PASSWORD:
+        user = Users.objects.filter(
+            username=username,
+            password=password
+        ).first()
+
+        if user:
             return redirect("dashboard")
 
         return render(
@@ -21,6 +23,28 @@ def login_view(request):
         )
 
     return render(request, "login.html")
+
+
+def signup_view(request):
+    if request.method == "POST":
+        username = request.POST.get("username")
+        password = request.POST.get("password")
+
+        if Users.objects.filter(username=username).exists():
+            return render(
+                request,
+                "signup.html",
+                {"error": "User already exists"}
+            )
+
+        Users.objects.create(
+            username=username,
+            password=password
+        )
+
+        return redirect("dashboard")
+
+    return render(request, "signup.html")
 
 
 def dashboard_view(request):
