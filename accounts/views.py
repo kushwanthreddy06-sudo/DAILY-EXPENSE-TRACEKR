@@ -14,6 +14,7 @@ def login_view(request):
         ).first()
 
         if user:
+            request.session["user_id"] = user.id
             return redirect("dashboard")
 
         return render(
@@ -41,6 +42,8 @@ def signup_view(request):
             username=username,
             password=password
         )
+        user = Users.objects.get(username=username)
+        request.session["user_id"] = user.id
 
         return redirect("dashboard")
 
@@ -48,7 +51,8 @@ def signup_view(request):
 
 
 def dashboard_view(request):
-    expenses = Expense.objects.all().order_by("-date")
+    user = Users.objects.get(id=request.session.get("user_id"))
+    expenses = Expense.objects.filter(user=user).order_by("-date")
 
     total = 0.0
 
@@ -86,7 +90,9 @@ def dashboard_view(request):
 
 def add_expense(request):
     if request.method == "POST":
+        user = Users.objects.get(id=request.session.get("user_id"))
         Expense.objects.create(
+            user=user,
             amount=request.POST.get("amount"),
             date=request.POST.get("date"),
             description=request.POST.get("description"),
@@ -97,4 +103,5 @@ def add_expense(request):
 
 
 def logout_view(request):
+    request.session.flush()
     return redirect("login")

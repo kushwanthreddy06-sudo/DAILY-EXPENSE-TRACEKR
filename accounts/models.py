@@ -10,6 +10,7 @@ class Users(models.Model):
 
 
 class Expense(models.Model):
+    user = models.ForeignKey(Users, on_delete=models.CASCADE)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     date = models.DateField()
     description = models.CharField(max_length=200)
